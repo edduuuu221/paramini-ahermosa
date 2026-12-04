@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calendario de Adviento</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Caveat:wght@500;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tierno, íntimo, con calma; una carta de amor en forma de calendario.
+   IDEA: un calendario de adviento de cartón con 24 ventanitas que se abren de verdad.
+   PICTURE: la cuadrícula de ventanas es el dibujo; nieve suave cae sobre el bosque.
+   COLOUR and TYPE: verde pino dominante, papel crema en las ventanas, rojo baya como acento; Young Serif para números, Caveat para las notas, Nunito para el texto.
+   LAYOUT: título breve arriba, calendario a todo ancho, la nota se abre como una tarjeta encima. */
+:root{color-scheme:light dark;
+--bg:light-dark(#14503b,#0a2a1f);--bg2:light-dark(#0f3f2f,#061c15);
+--paper:light-dark(#fbf4e6,#efe4cd);--paperInk:#2b1d14;
+--red:#c8243a;--redD:#8e1426;--gold:#e8b94a;--ink:#f7efe0;--muted:light-dark(#cfe3d6,#a9c6b5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{min-height:100%}
+body{margin:0;background:radial-gradient(120% 80% at 50% 0%,var(--bg) 0%,var(--bg2) 100%) fixed;color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.wrap{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:clamp(24px,4vw,56px) max(4vw,14px) 48px}
+header{text-align:center;margin-bottom:clamp(20px,3vw,36px)}
+h1{font:400 clamp(34px,6vw,52px)/1.05 "Young Serif",Georgia,serif;margin:0 0 10px;text-wrap:balance}
+.sub{font:700 clamp(22px,3vw,28px)/1.2 Caveat,cursive;color:var(--gold);margin:0}
+.count{color:var(--muted);margin:10px 0 0;font-size:15px}
+.board{background:linear-gradient(160deg,var(--redD),var(--red) 55%,var(--redD));border-radius:18px;padding:clamp(12px,2.4vw,26px);box-shadow:0 30px 60px -20px rgba(0,0,0,.6),inset 0 2px 0 rgba(255,255,255,.18);position:relative}
+.board::before{content:"";position:absolute;inset:8px;border:2px dashed rgba(255,230,200,.35);border-radius:12px;pointer-events:none}
+.grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(8px,1.4vw,16px);position:relative}
+.cell{aspect-ratio:1/1.1;perspective:700px;position:relative}
+.cell.big{grid-column:span 2;aspect-ratio:auto}
+.inside{position:absolute;inset:0;border-radius:10px;background:linear-gradient(#5a0f1c,#3a0812);box-shadow:inset 0 4px 12px rgba(0,0,0,.6);display:grid;place-items:center}
+.inside svg{width:44%;height:auto;opacity:.95}
+.door{all:unset;cursor:pointer;position:absolute;inset:0;border-radius:10px;background:var(--paper);color:var(--paperInk);transform-origin:left center;transition:transform .7s cubic-bezier(.3,.7,.2,1),box-shadow .3s;box-shadow:0 3px 0 rgba(0,0,0,.18),0 6px 14px -6px rgba(0,0,0,.5);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.door:hover{box-shadow:0 3px 0 rgba(0,0,0,.18),0 10px 20px -6px rgba(0,0,0,.6)}
+.door:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.door .n{font:400 clamp(24px,4.2vw,42px)/1 "Young Serif",Georgia,serif}
+.door .d{font:600 12px/1 Nunito,sans-serif;opacity:.6}
+.door .knob{position:absolute;right:9%;top:50%;width:7px;height:7px;border-radius:50%;background:var(--gold);box-shadow:0 1px 0 rgba(0,0,0,.3)}
+.door.locked .n{opacity:.55}
+.door.locked::after{content:"";position:absolute;top:8px;right:8px;width:12px;height:12px;background:currentColor;opacity:.35;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V11a1 1 0 0 1 1-1h1zm2 0h6V7a3 3 0 0 0-6 0v3z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V11a1 1 0 0 1 1-1h1zm2 0h6V7a3 3 0 0 0-6 0v3z'/%3E%3C/svg%3E") center/contain no-repeat}
+.door.today{background:linear-gradient(var(--paper),#fde9b8);box-shadow:0 0 0 3px var(--gold),0 8px 22px -4px rgba(232,185,74,.7)}
+.cell.open .door{transform:rotateY(-105deg);box-shadow:none}
+.cell.open .door .n,.cell.open .door .d{opacity:0}
+.shake{animation:shake .45s}
+@keyframes shake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+.hint{text-align:center;color:var(--muted);font-size:14px;margin-top:22px}
+.hint button{all:unset;cursor:pointer;text-decoration:underline;text-underline-offset:3px;padding:10px 4px}
+.hint button:focus-visible{outline:2px solid var(--gold)}
+/* nota */
+.veil{position:fixed;inset:0;background:rgba(5,20,14,.6);backdrop-filter:blur(3px);display:none;place-items:center;z-index:10;padding:16px}
+.veil.on{display:grid}
+.note{background:var(--paper);color:var(--paperInk);width:min(480px,100%);border-radius:6px;padding:34px clamp(22px,5vw,40px) 26px;position:relative;box-shadow:0 30px 70px -10px rgba(0,0,0,.7);transform:rotate(-1deg);animation:pop .45s cubic-bezier(.2,.9,.3,1.3)}
+.note::before{content:"";position:absolute;top:-14px;left:50%;width:110px;height:28px;margin-left:-55px;background:rgba(200,36,58,.75);transform:rotate(2deg)}
+@keyframes pop{from{transform:scale(.7) rotate(-6deg);opacity:0}}
+.note .day{font:400 15px/1 "Young Serif",serif;color:var(--red);margin:0 0 8px}
+.note .tag{display:inline-block;font:700 12px/1 Nunito,sans-serif;background:var(--red);color:#fff;border-radius:99px;padding:5px 10px;margin-bottom:12px}
+.note h2{font:400 clamp(24px,4.4vw,30px)/1.1 "Young Serif",Georgia,serif;margin:0 0 14px}
+.note p{margin:0 0 6px;font:500 clamp(21px,4.6vw,24px)/1.25 Caveat,cursive;white-space:pre-line}
+.note{max-height:calc(100vh - 32px);overflow-y:auto}
+.close{all:unset;cursor:pointer;position:absolute;top:8px;right:8px;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;font-size:26px;line-height:1;color:var(--paperInk)}
+.close:hover{background:rgba(0,0,0,.06)}.close:focus-visible{outline:2px solid var(--red)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);background:var(--paper);color:var(--paperInk);padding:12px 18px;border-radius:99px;font-weight:600;opacity:0;transition:.3s;z-index:20;pointer-events:none;max-width:92vw;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media(max-width:700px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:420px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.cell.big{grid-column:span 3;aspect-ratio:3/1.1}}
+@media(prefers-reduced-motion:reduce){.door,.note,.shake{transition:none;animation:none}#snow{display:none}}
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<div class="wrap">
+  <header>
+    <h1>Veinticuatro días contigo</h1>
+    <p class="sub" id="para">Para ti, mi amor</p>
+    <p class="count" id="count"></p>
+  </header>
+  <div class="board"><div class="grid" id="grid"></div></div>
+  <p class="hint">Cada día de diciembre se abre una ventanita nueva. <button id="reset" type="button">Volver a cerrar todas</button></p>
+</div>
+<div class="veil" id="veil" role="dialog" aria-modal="true" aria-labelledby="nt">
+  <article class="note">
+    <button class="close" id="close" type="button" aria-label="Cerrar">×</button>
+    <p class="day" id="nd"></p>
+    <span class="tag" id="ng"></span>
+    <h2 id="nt"></h2>
+    <p id="nb"></p>
+      </article>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+/* ====== PERSONALIZA AQUÍ ====== */
+const PARA = "mi amor";        // su nombre o cómo la llamas
+/* Añade #vista-previa al final del enlace para abrir todas las ventanas y revisarlas. */
+/* Cada día: [título, poema]. Cambia los versos por recuerdos vuestros si quieres. */
+const DIAS = [
+[
+"El día que te conocí",
+"Yo no sabía que ese día iba a importar.\nEra un día normal, de esos que se olvidan.\nY apareciste tú, tan bonita\nque se me olvidó lo que estaba haciendo.\nNo me acuerdo de qué llevaba puesto\nni de lo que comí ese día,\npero de tu cara me acuerdo perfecto.\nDesde ahí todo empezó a ser distinto."
+],
+[
+"La primera vez que hablamos",
+"No sé ni de qué hablamos,\ncreo que de puras tonterías.\nYo solo intentaba concentrarme\ny no quedarme viéndote como un tonto.\nNo lo logré.\nEsa noche me dormí pensando\nen lo linda que eres.\n(Todavía me pasa.)"
+],
+[
+"Tu nombre",
+"Me gusta cómo suena tu nombre.\nEs bonito, como tú.\nLo digo bajito cuando nadie me escucha\ny me imagino tu cara,\ntu sonrisa,\ntus ojos,\ny con eso ya se me arregla el día."
+],
+[
+"Nuestra primera salida",
+"Me cambié como tres veces.\nPensé todo lo que te iba a decir\ny cuando te vi llegar se me olvidó todo.\nEstabas preciosa.\nTe juro que no sabía para dónde mirar.\nIgual salió bien. Mejor que bien.\nVolví a mi casa sonriendo como un tonto."
+],
+[
+"Los nervios",
+"Me ponías nervioso.\nNo era culpa mía,\nera culpa de lo hermosa que eres.\nMe sudaban las manos,\nhablaba de más,\nme reía de cosas que no daban risa.\nY todavía me pasa\ncuando me miras de cierta forma."
+],
+[
+"Tu sonrisa",
+"Si me preguntan qué es lo más bonito que he visto,\nno lo pienso: tu sonrisa.\nEsa que se te escapa\ncuando intentas aguantarla y no puedes.\nSe te achinan los ojitos,\nse te ilumina toda la cara,\ny yo me quedo ahí, mirándote,\npensando en la suerte que tengo."
+],
+[
+"El primer beso",
+"No sé cuánto duró.\nPudo ser un segundo o una hora.\nMe acuerdo de que antes te miré\ny pensé: \"no puede ser tan linda\".\nDespués no podía dejar de pensar en eso\ny quería que se repitiera todos los días.\nY mira, se cumplió."
+],
+[
+"Buenas noches",
+"Antes me dormía y ya.\nAhora no me puedo dormir sin tu \"buenas noches\".\nY si me mandas una foto, mejor todavía:\nme quedo un rato viéndola\ny me duermo pensando\nque la mujer más hermosa del mundo\nme escribe a mí."
+],
+[
+"Cuando me di cuenta",
+"No fue nada especial.\nEstabas haciendo algo normal,\nsin arreglarte, con el pelo como sea,\ny ni te diste cuenta de que te estaba mirando.\nY pensé: \"qué bonita es. Es ella\".\nAsí, sin más.\nDesde ese día no he cambiado de opinión."
+],
+[
+"El primer te quiero",
+"Lo tenía guardado hace rato.\nMe daba miedo decirlo,\nque fuera muy pronto,\nque no lo sintieras igual.\nCuando por fin te lo dije\npusiste una cara tan bonita\nque nunca se me va a olvidar.\nY me lo dijiste de vuelta.\nSentí que el pecho no me alcanzaba."
+],
+[
+"Nuestras canciones",
+"Hay canciones que ya no puedo escuchar\nsin pensar en ti.\nSobre todo las que hablan de una mujer hermosa,\nporque siento que hablan de ti.\nLas pongo cuando te extraño\ny es como si estuvieras aquí al lado,\ncantándolas conmigo."
+],
+[
+"Los días sin hacer nada",
+"Mis días favoritos no son los de grandes planes.\nSon los de no hacer nada contigo.\nTú en pijama, despeinada, sin maquillaje,\ny aun así la más bonita de todas.\nTirados en la cama, viendo cualquier cosa.\nEso es lo que quiero siempre."
+],
+[
+"Tus manos",
+"Tus manos son bonitas,\npequeñas, suaves,\ny caben perfecto en las mías.\nCuando me agarras la mano en la calle\nme siento orgulloso\nde que todos vean\ncon quién voy."
+],
+[
+"Cuando peleamos",
+"No siempre estamos de acuerdo, ya lo sabemos.\nA veces los dos somos unos tercos.\nPero te voy a confesar algo:\nhasta enojada te ves hermosa,\ny eso no ayuda nada a mi argumento.\nAl final siempre vuelvo a ti."
+],
+[
+"Tus ojos",
+"Tus ojos son lo primero que miro.\nTienen algo que no sé explicar,\ncomo si brillaran más que los demás.\nCuando me miras así me desarmas,\nse me olvida lo que iba a decir\ny solo me sale sonreír."
+],
+[
+"Los detalles",
+"Tú te acuerdas de cosas mías\nque ni yo me acuerdo.\nY yo me acuerdo de las tuyas:\ncómo te tocas el pelo cuando piensas,\ncómo arrugas la nariz cuando algo no te gusta,\ncómo brillas cuando hablas de lo que te encanta.\nEres hermosa hasta en lo más pequeño."
+],
+[
+"Cuando no estás",
+"Cuando no estás todo es más aburrido.\nAgarro el celular a cada rato\na ver si me escribiste,\ny termino viendo tus fotos,\nuna por una,\npensando cómo puede alguien ser tan bonita.\nTe extraño en todo."
+],
+[
+"Tus abrazos",
+"Tus abrazos me arreglan el día.\nLlego cansado, estresado, de malas,\nme abrazas, huelo tu pelo,\ny se me pasa todo.\nEres bonita por fuera,\npero lo que tienes por dentro\nes lo que me salva."
+],
+[
+"Nuestros lugares",
+"Hay lugares que ya son nuestros.\nLugares normales,\nque se volvieron bonitos\nporque tú estabas ahí.\nAsí pasa contigo:\ndonde llegas, todo se ve mejor."
+],
+[
+"Lo más bonito de ti",
+"Me encanta tu cara, tu sonrisa,\ntu forma de caminar, todo.\nPero lo más bonito de ti\nes cómo eres:\ncómo cuidas a los que quieres,\ncómo me cuidas a mí.\nContigo me siento tranquilo, me siento yo.\nGracias por eso."
+],
+[
+"Diciembre contigo",
+"Diciembre siempre me gustó,\npero contigo es otra cosa.\nLas luces del árbol no brillan como tus ojos\ny ningún adorno es tan bonito como tú.\nTodo tiene más sentido\nsi lo vivo a tu lado."
+],
+[
+"Lo que quiero",
+"Quiero más de esto.\nMás salidas, más viajes, más risas,\nmás mañanas despertando contigo\ny viendo tu carita medio dormida,\nque para mí es la más bonita del mundo.\nNo sé qué trae el próximo año,\npero sé con quién lo quiero vivir."
+],
+[
+"Ya casi",
+"Ya casi es Nochebuena.\nYa me imagino cómo te vas a ver esa noche\ny seguro me vas a dejar sin palabras otra vez.\nVeintitrés días escribiéndote\ny todavía siento que me falta decirte mucho.\nLo hermosa que eres\nno cabe en un calendario."
+],
+[
+"Feliz Navidad",
+"Llegamos al último.\nDesde ese primer día hasta hoy\nhas sido lo mejor que me ha pasado.\nNo soy poeta, ya te diste cuenta,\npero todo lo que escribí aquí es verdad:\neres la mujer más hermosa que he visto,\npor fuera y por dentro.\nGracias por quererme, por aguantarme, por elegirme.\nFeliz Navidad, mi amor.\nTe quiero muchísimo."
+]
+];
+/* ============================== */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+$("#para").textContent="Para ti, "+PARA;
+const KEY="adviento-abiertas";
+let opened=new Set();try{opened=new Set(JSON.parse(localStorage.getItem(KEY)||"[]"))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify([...opened]))}catch(e){}};
+const preview=()=>location.hash==="#vista-previa";
+const now=new Date();
+const today=()=>preview()?24:(now.getMonth()===11?now.getDate():(now.getMonth()===0&&now.getFullYear()>2026?31:0));
+const icons={
+ Nota:'<path d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6C19 16.5 12 21 12 21z" fill="#e8b94a"/>',
+ Vale:'<rect x="3" y="7" width="18" height="10" rx="2" fill="#e8b94a"/><circle cx="3" cy="12" r="2" fill="#3a0812"/><circle cx="21" cy="12" r="2" fill="#3a0812"/>',
+ Recuerdo:'<path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 21l1.6-7L2 9.2l7.1-.6z" fill="#e8b94a"/>',
+ Reto:'<circle cx="12" cy="12" r="9" fill="none" stroke="#e8b94a" stroke-width="2.5"/><circle cx="12" cy="12" r="4" fill="#e8b94a"/>',
+ Plan:'<path d="M12 2l7 12H5z M12 8l8 12H4z" fill="#e8b94a"/><rect x="11" y="19" width="2" height="3" fill="#e8b94a"/>',
+ Nochebuena:'<rect x="4" y="10" width="16" height="11" rx="1" fill="#e8b94a"/><rect x="3" y="7" width="18" height="4" rx="1" fill="#f3d27e"/><rect x="11" y="7" width="2" height="14" fill="#c8243a"/>'
+};
+const grid=$("#grid");
+const render=()=>{
+  const t=today();
+  grid.innerHTML=DIAS.map((_,i)=>{const n=i+1,tipo=n===24?"Nochebuena":["Nota","Recuerdo","Plan"][i%3],lock=n>t,op=opened.has(n)&&!lock;
+    return `<div class="cell${n===24?' big':''}${op?' open':''}" data-n="${n}">
+      <div class="inside"><svg viewBox="0 0 24 24" aria-hidden="true">${icons[tipo]}</svg></div>
+      <button class="door${lock?' locked':''}${n===t&&!op?' today':''}" type="button" aria-label="Día ${n}${lock?', todavía cerrado':''}">
+        <span class="n">${n}</span><span class="d">diciembre</span><span class="knob"></span></button></div>`}).join("");
+  const c=Math.min(t,24),o=[...opened].filter(n=>n<=c).length;
+  $("#count").textContent=t===0?"La primera ventana se abre el 1 de diciembre.":
+    c>=24&&o>=24?"Todas abiertas. Feliz Navidad.":`Has abierto ${o} de ${c} ventanas disponibles${t<24?` · faltan ${24-t} días para Nochebuena`:''}.`;
+};
+let toastT;const toast=m=>{const e=$("#toast");e.textContent=m;e.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove("on"),2400)};
+let lastDoor=null;
+const show=n=>{const[tit,txt]=DIAS[n-1],tipo=n===24?"Nochebuena":"Poema";
+  $("#nd").textContent=n+" de diciembre";$("#ng").textContent=tipo;$("#nt").textContent=tit;$("#nb").textContent=txt;
+  $("#veil").classList.add("on");$("#close").focus()};
+const hide=()=>{$("#veil").classList.remove("on");lastDoor&&lastDoor.focus()};
+grid.addEventListener("click",e=>{const d=e.target.closest(".door");if(!d)return;const cell=d.parentElement,n=+cell.dataset.n;
+  if(n>today()){cell.classList.remove("shake");void cell.offsetWidth;cell.classList.add("shake");
+    const f=n-today();toast(f===1?"Mañana se abre. Paciencia...":`Aún no: faltan ${f} días.`);return}
+  lastDoor=d;
+  if(!cell.classList.contains("open")){cell.classList.add("open");d.classList.remove("today");opened.add(n);save();setTimeout(()=>{show(n);render()},matchMedia("(prefers-reduced-motion:reduce)").matches?0:650)}
+  else show(n)});
+grid.addEventListener("click",e=>{const c=e.target.closest(".cell.open .inside");if(c){lastDoor=c.parentElement.querySelector(".door");show(+c.parentElement.dataset.n)}});
+$("#close").addEventListener("click",hide);
+$("#veil").addEventListener("click",e=>{if(e.target.id==="veil")hide()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")hide()});
+$("#reset").addEventListener("click",()=>{opened.clear();save();render();toast("Todas cerradas otra vez.")});
+addEventListener("hashchange",render);
+render();
+/* nieve */
+const cv=$("#snow"),cx=cv.getContext("2d");let W,H,flakes=[];
+const size=()=>{W=cv.width=innerWidth*devicePixelRatio;H=cv.height=innerHeight*devicePixelRatio;
+  flakes=Array.from({length:Math.round(innerWidth/9)},()=>({x:Math.random()*W,y:Math.random()*H,r:(Math.random()*2.2+.6)*devicePixelRatio,s:Math.random()*.6+.3,w:Math.random()*6}))};
+size();addEventListener("resize",size);
+const tick=()=>{cx.clearRect(0,0,W,H);cx.fillStyle="rgba(255,255,255,.75)";
+  for(const f of flakes){f.y+=f.s*devicePixelRatio;f.w+=.01;f.x+=Math.sin(f.w)*.4*devicePixelRatio;if(f.y>H){f.y=-5;f.x=Math.random()*W}
+    cx.beginPath();cx.arc(f.x,f.y,f.r,0,7);cx.fill()}
+  requestAnimationFrame(tick)};
+if(!matchMedia("(prefers-reduced-motion:reduce)").matches)tick();
+}
+</script>
+</body>
+</html>
